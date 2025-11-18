@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Astatine 2 — Retro Games</title>
+<link rel="icon" type="image/png" href="A.png">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; }
+body { background:#0e0e0e; color:white; overflow-x:hidden; }
+
+/* Snow Layer */
+#snow { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:-1; }
+
+/* Container */
+.container { max-width:1100px; margin:50px auto 80px; text-align:center; }
+
+/* Title */
+.title { font-size:3em; font-weight:700; color:#fff; text-shadow:0 0 12px #fffaa; margin-bottom:10px; }
+
+/* Subtitle */
+.subtitle { font-size:1.2em; font-weight:600; margin-bottom:25px; text-shadow:0 0 8px #fffcc0; }
+
+/* Navigation buttons */
+.bottom-buttons {
+  display:flex; justify-content:center; gap:8px; margin-bottom:25px;
+}
+.bottom-buttons a {
+  padding:10px 25px; background:#fff; color:#000;
+  font-weight:600; border-radius:18px; text-decoration:none;
+  font-size:1em; box-shadow:0 0 10px #ffffff55;
+  transition:0.3s;
+}
+.bottom-buttons a:hover { transform:translateY(-3px) scale(1.05); box-shadow:0 0 20px #ffffffaa; }
+
+/* Tabs */
+.tab-buttons { display:flex; justify-content:center; gap:10px; margin-bottom:15px; flex-wrap:wrap; }
+.tab-buttons button {
+  padding:8px 18px; background:#fff; color:#000;
+  font-weight:600; border-radius:18px; border:none; cursor:pointer;
+  font-size:0.95em; box-shadow:0 0 10px #ffffff55; transition:0.3s;
+}
+.tab-buttons button.active, .tab-buttons button:hover {
+  transform:translateY(-2px) scale(1.05); box-shadow:0 0 18px #ffffffaa;
+}
+
+/* Game Grid */
+.game-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  opacity:1; 
+  transition:opacity 0.3s;
+}
+
+/* Game Card */
+.game-card {
+  position:relative; border-radius:12px; overflow:hidden; cursor:pointer; transition:transform 0.3s;
+  display:block;
+}
+.game-card img { width:100%; height:auto; display:block; }
+.game-card:hover { transform:scale(1.05); }
+
+/* Overlay */
+.game-overlay {
+  position:absolute; top:0; left:0; width:100%; height:100%;
+  background:rgba(0,0,0,0.5);
+  display:flex; justify-content:center; align-items:center;
+  opacity:0; transition:0.3s;
+}
+.game-card:hover .game-overlay { opacity:1; }
+.game-overlay p { color:white; font-weight:600; font-size:0.85em; text-shadow:0 0 8px #fffcc0; text-align:center; }
+
+/* Borders */
+.left-border, .right-border { position:fixed; top:0; width:50px; height:100%; background:rgba(255,255,255,0.05); box-shadow:0 0 8px #ffffff88; z-index:1; }
+.left-border { left:0; } .right-border { right:0; }
+
+/* Footer */
+footer { position:fixed; bottom:0; left:0; right:0; background:rgba(0,0,0,0.5); text-align:center; padding:8px 0; font-weight:600; color:#fff; text-shadow:0 0 6px #fffcc0; font-size:0.9em; }
+</style>
+</head>
+<body>
+
+<canvas id="snow"></canvas>
+<div class="left-border"></div>
+<div class="right-border"></div>
+
+<div class="container">
+  <div class="title">Retro Games</div>
+  <div class="subtitle" id="gameCount"></div>
+
+  <!-- Navigation -->
+  <div class="bottom-buttons">
+    <a href="index.html">Home</a>
+    <a href="creators.html">Creators</a>
+    <a href="https://docs.google.com/forms/d/e/1FAIpQLSdQ7NJteMMv1LPDKMUy9KmJ2k607OQvxXFGvpQ-jm5UPMhIcQ/viewform?usp=header">Request Game</a>
+    <a href="settings2.html">Settings</a>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tab-buttons">
+    <button class="active" data-tab="nes">NES</button>
+    <button data-tab="snes">SNES</button>
+    <button data-tab="genesis">GENESIS/MD</button>
+    <button data-tab="gb">GB/GBC</button>
+  </div>
+
+  <div class="game-grid" id="gameGrid"></div>
+</div>
+
+<footer>Website by <strong>crtdxrt</strong> — 2025</footer>
+
+<script>
+/* Snow */
+const canvas=document.getElementById("snow"), ctx=canvas.getContext("2d");
+let W,H;
+function resize(){ W=canvas.width=window.innerWidth; H=canvas.height=window.innerHeight; }
+resize(); window.onresize=resize;
+const flakes=[]; 
+for(let i=0;i<170;i++){ flakes.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*3+1,s:Math.random()*1+0.3}); }
+function draw(){ ctx.clearRect(0,0,W,H); ctx.fillStyle="rgba(255,255,255,0.5)"; ctx.beginPath(); flakes.forEach(f=>{ ctx.moveTo(f.x,f.y); ctx.arc(f.x,f.y,f.r,0,Math.PI*2,true); }); ctx.fill(); move(); }
+function move(){ flakes.forEach(f=>{ f.y+=f.s; if(f.y>H) f.y=-10; }); }
+setInterval(draw,30);
+
+/* Games - now with links */
+const retroGames = {
+  nes: [
+    {name:"Super Mario Bros", img:"smb1.jpg", w:150, h:210, link:"retrogames/smb1.html"},
+    {name:"Mike Tysons Punch-Out!!", img:"mtpo.png", w:150, h:210, link:"retrogames/mtpo.html"},
+    {name:"Mega Man", img:"nes3.png", w:150, h:210, link:"retrogames/megaman.html"},
+    {name:"Zelda", img:"nes4.png", w:150, h:210, link:"retrogames/zelda.html"},
+    {name:"Duck Hunt", img:"nes5.png", w:150, h:210, link:"retrogames/duckhunt.html"}
+  ],
+  snes: [
+    {name:"Super Mario World", img:"smw.png", w:160, h:120, link:"retrogames/smw.html"},
+    {name:"Donkey Kong Country", img:"dkc.png", w:160, h:120, link:"retrogames/dkc.html"},
+    {name:"Super Mario Kart", img:"smk.png", w:160, h:120, link:"retrogames/smk.html"},
+    {name:"Super Punch Out!!", img:"spo.png", w:160, h:120, link:"retrogames/spo.html"},
+    {name:"Earthbound", img:"eb.png", w:160, h:120, link:"retrogames/eb.html"}
+  ],
+  genesis: [
+    {name:"Sonic", img:"genesis1.png", w:150, h:200, link:"sonic.html"},
+    {name:"Streets of Rage", img:"genesis2.png", w:150, h:200, link:"sor.html"},
+    {name:"Golden Axe", img:"genesis3.png", w:150, h:200, link:"goldenaxe.html"},
+    {name:"Altered Beast", img:"genesis4.png", w:150, h:200, link:"alteredbeast.html"},
+    {name:"Shining Force", img:"genesis5.png", w:150, h:200, link:"shiningforce.html"}
+  ],
+  gb: [
+    {name:"Pokemon Red", img:"gb1.png", w:110, h:110, link:"pokemonred.html"},
+    {name:"Tetris", img:"gb2.png", w:110, h:110, link:"tetris.html"},
+    {name:"Link's Awakening", img:"gb3.png", w:110, h:110, link:"linksawakening.html"},
+    {name:"Metroid II", img:"gb4.png", w:110, h:110, link:"metroid2.html"},
+    {name:"Kirby's Dream Land", img:"gb5.png", w:110, h:110, link:"kirby.html"}
+  ]
+};
+
+
+/* Display */
+const grid = document.getElementById("gameGrid");
+
+function displayTab(tab) {
+  grid.innerHTML = "";
+  retroGames[tab].forEach(g => {
+    const card = document.createElement("a");  // clickable
+    card.className = "game-card";
+    card.href = g.link;
+    card.style.width = g.w + "px";
+    card.style.height = g.h + "px";
+    card.innerHTML = `
+      <img src="${g.img}">
+      <div class="game-overlay"><p>${g.name}</p></div>
+    `;
+    grid.appendChild(card);
+  });
+
+  document.getElementById("gameCount").textContent =
+    `Showing ${retroGames[tab].length} games in ${tab.toUpperCase()}`;
+}
+
+/* Tabs */
+const tabs = document.querySelectorAll(".tab-buttons button");
+tabs.forEach(btn => {
+  btn.addEventListener("click", () => {
+    tabs.forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    displayTab(btn.dataset.tab);
+  });
+});
+
+/* Init */
+displayTab("nes");
+</script>
+</body>
+</html>
+
+
